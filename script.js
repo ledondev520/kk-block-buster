@@ -370,11 +370,7 @@ function activatePowerUp(type) {
     
     switch(type) {
         case 'multiBall':
-            if (gameState.balls.length < 5) {
-                gameState.balls.forEach(ball => {
-                    gameState.balls.push({...ball});
-                });
-            }
+            gameState.balls = cloneBallsForMultiBall(gameState.balls);
             gameState.powerups.multiBall.active = true;
             gameState.powerups.multiBall.activationTime = currentTime;
             break;
@@ -392,6 +388,16 @@ function activatePowerUp(type) {
             break;
     }
 }
+
+// Add at most one copy per original ball and never iterate the array while
+// appending to it. The old forEach doubled the newly appended balls as well,
+// so 4 balls became 8 even though the cap was 5.
+function cloneBallsForMultiBall(balls, maxBalls = 5) {
+    const copies = balls.slice(0, Math.max(0, maxBalls - balls.length)).map(ball => ({ ...ball }));
+    return [...balls, ...copies];
+}
+
+globalThis.cloneBallsForMultiBall = cloneBallsForMultiBall;
 
 function updatePowerUpDurations() {
     const currentTime = Date.now();
